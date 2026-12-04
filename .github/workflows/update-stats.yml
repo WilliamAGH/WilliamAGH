@@ -12,10 +12,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Fetch Stats Images (with retry/backoff)
+        env:
+          STATS_BASE_URL: ${{ secrets.STATS_BASE_URL }}
         run: |
           set -euo pipefail
+          : "${STATS_BASE_URL:?set the STATS_BASE_URL secret}"
 
           # 1. Create directory if it doesn't exist
           mkdir -p assets
@@ -44,8 +47,9 @@ jobs:
 
           # 2. Fetch the images.
           # We use --fail so curl errors out if the server returns 4xx/5xx
-          fetch_with_retry "https://github-stats.popos-sf1.com/api/top-langs/?username=WilliamAGH&layout=compact&langs_count=10&exclude_repo=aventurevc/back-end&hide_border=true" "assets/languages-light.svg"
-          fetch_with_retry "https://github-stats.popos-sf1.com/api/top-langs/?username=WilliamAGH&layout=compact&langs_count=10&exclude_repo=aventurevc/back-end&theme=github_dark&hide_border=true" "assets/languages-dark.svg"
+          stats_base="${STATS_BASE_URL%/}"
+          fetch_with_retry "${stats_base}/api/top-langs/?username=WilliamAGH&layout=compact&langs_count=10&exclude_repo=aventurevc/back-end&hide_border=true" "assets/languages-light.svg"
+          fetch_with_retry "${stats_base}/api/top-langs/?username=WilliamAGH&layout=compact&langs_count=10&exclude_repo=aventurevc/back-end&theme=github_dark&hide_border=true" "assets/languages-dark.svg"
       - name: Check for changes
         id: git-check
         run: |
