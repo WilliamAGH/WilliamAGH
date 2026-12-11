@@ -20,10 +20,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Fetch Stats Images (with retry/backoff)
         env:
-          STATS_BASE_URL: ${{ secrets.STATS_BASE_URL }}
+          STATS_BASE_URL: ${{ vars.STATS_BASE_URL }}
         run: |
           set -euo pipefail
-          : "${STATS_BASE_URL:?set the STATS_BASE_URL secret}"
+          : "${STATS_BASE_URL:?set the STATS_BASE_URL repository variable}"
 
           # 1. Create directory if it doesn't exist
           mkdir -p assets
